@@ -146,6 +146,21 @@ retrieval. See README.md for the full design and file structure.
   for all 100 seeds (budgets 28/57/114: optimum hit-rate .16/.33/.64,
   mean gap .0098/.0053/.0018) BEFORE the GA settings were frozen. The GA
   settings were not tuned on these numbers; disclose in the write-up.
+- Runner (`src/ragtune/runner.py`, `scripts/03_run_experiments.py`):
+  `run_one(method, budget_fraction, seed, ...)`; both methods get the same
+  evaluator (max_calls = 20 x budget) and `default_rng(seed)`. Outputs:
+  `results/runs/<method>/b<budget>/seed_<NNN>.json` (record + trajectory),
+  `results/tables/runs_summary.csv`, `results/runs/manifest.json` (git
+  commit, clean-tree flag, ga_params commit + sha256, lookup-table sha256
+  and run_key). The script refuses to run if ga_params.yaml is uncommitted.
+  600 runs take ~8 s.
+- Experiments RUN (2026-11-29, ga_params from commit 2ad9832; manifest says
+  working tree not clean because runner/script were uncommitted). No runs
+  hit the call limit. Per budget 28/57/114 (GA vs random): optimum hit-rate
+  .27/.16, .61/.33, .94/.64; mean gap .0082/.0098, .0028/.0053,
+  .0005/.0018; median rank 10/14.5, 1/6, 1/1; mean test nDCG of chosen
+  config .472/.472, .481/.474, .492/.481. GA revisits are high (16, 75, 342
+  mean calls beyond budget). Significance tests not yet run.
 - Spot-check vs a direct pipeline run (`src/ragtune/verify.py`,
   `scripts/02b_verify_lookup_table.py`) was written but SKIPPED by the
   user's choice (never run).
