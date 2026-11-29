@@ -3,6 +3,7 @@
 torch==2.14.1
 sentence-transformers
 bm25s
+leap_ec==0.8.2
 tokenizers
 datasets
 pandas

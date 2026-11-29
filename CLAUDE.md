@@ -110,6 +110,48 @@ retrieval. See README.md for the full design and file structure.
   (best test: cs384_ov0_dense_rr1_k20 = .518). Gene means: bigger chunks
   better; dense ~ hybrid >> bm25; reranker helps on average (.454 vs .424)
   but the optimum has it off.
+- Lookup (`src/ragtune/lookup.py`): `LookupTable.from_csv` (validates it
+  covers exactly the 570 valid configs; `best_tuning`, `optimal_keys`,
+  `rank` = 1 + #strictly better). `BudgetedEvaluator(table, budget,
+  max_calls=None)` is the ONLY way methods score configs: first visit costs
+  1, revisits free, new config after budget -> `BudgetExhausted`; invalid
+  config -> ValueError; `max_calls` -> `CallLimitReached` (guard against
+  endless revisits). Methods see tuning nDCG only; chosen config = best
+  tuning, ties -> first found. `result()` gives gap, rank, hit_optimum,
+  evals_to_best, best_test; `gap_curve()` per unique evaluation.
+- Seeds: experiment runs use seeds 1..100 inclusive (`config/experiment.yaml`
+  `seeds: {first: 1, last: 100}`), one run per (method, budget, seed);
+  seed s -> `numpy.random.default_rng(s)`.
+- Random search (`src/ragtune/search/random_search.py`): `space.sample(rng)`
+  (uniform genome + shared repair) until the evaluator's budget is spent;
+  duplicate draws are free revisits, so it is a uniform sample of exactly
+  `budget` unique configs. Same seed -> a larger budget's run extends the
+  smaller one's (same first draws).
+- GA settings (`config/ga_params.yaml`), chosen 2026-11-29 from Lab 2
+  (docs/) scaled to the small budgets: N=10; mutate_randint, ~1 gene per
+  child (expected_num_mutations=1); uniform crossover p_xover=0.5,
+  p_swap=0.5; tournament k=3; elitism 1; init and invalid children via
+  shared repair; stop when the budget is spent (even mid-generation);
+  max_calls = 20 x budget, runs that hit it are recorded as "call_limit".
+  Operator order: tournament -> clone -> crossover -> mutation -> repair ->
+  evaluate -> pool. MUST be committed before any GA run on the real table.
+- GA (`src/ragtune/search/ga.py`): LEAP 0.8.2 `generational_ea`.
+  `genetic_algorithm(space, evaluator, rng, GAParams)` -> (evaluator,
+  {stopped_by, generations}); the caller builds the evaluator with
+  `max_calls=params.max_calls(budget)`. Exception to the explicit-RNG rule:
+  LEAP ops use global `random`/`np.random`, so each run seeds both from its
+  Generator and restores their prior state afterwards. GA tests use
+  synthetic tables only.
+- Baseline peek (2026-11-29): random search was run once on the real table
+  for all 100 seeds (budgets 28/57/114: optimum hit-rate .16/.33/.64,
+  mean gap .0098/.0053/.0018) BEFORE the GA settings were frozen. The GA
+  settings were not tuned on these numbers; disclose in the write-up.
+- Spot-check vs a direct pipeline run (`src/ragtune/verify.py`,
+  `scripts/02b_verify_lookup_table.py`) was written but SKIPPED by the
+  user's choice (never run).
+- Tests: `tests/conftest.py` sets HF_HUB_OFFLINE=1 when both models are in
+  the local HF cache; Hub update checks otherwise made the suite take
+  ~4.5 min instead of ~18 s.
 - Energy (`src/ragtune/energy.py`): nvidia-smi power sampled every 1 s; GPU
   board power only, a lower bound on total energy.
 - Environment: Python 3.14, torch 2.14.1+cu126 (install from the PyTorch
@@ -137,5 +179,5 @@ retrieval. See README.md for the full design and file structure.
   (uniform genome + repair) is uniform over the 570 valid configs.
 
 ## Open decisions
-- Seed count (set after timing a run of each method)
-- GA parameters (`config/ga_params.yaml`, frozen before any comparison)
+- None. (GA parameters decided; commit `config/ga_params.yaml` before any
+  GA run on the real lookup table.)

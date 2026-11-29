@@ -1,0 +1,54 @@
+# GA settings. FROZEN: committed before any GA-vs-random comparison is run.
+# Chosen from Lab 2 ("Investigating the Impact of Genetic Algorithm
+# Parameters Using LEAP", docs/), scaled to this problem's small budgets
+# (28 / 57 / 114 unique evaluations of 570 valid configs). Not tuned on any
+# comparison result.
+
+population_size: 10
+# Lab 2: population size mainly changes early speed and variance, not final
+# fitness (N in 25-100). N >= 25 would spend nearly the whole 28-eval budget
+# on initialization, so N = 10 leaves 18+ evaluations for evolution at the
+# smallest budget. Same N at every budget.
+
+mutation:
+  operator: mutate_randint     # random reset: a mutated gene gets a new uniform value index
+  expected_num_mutations: 1    # per-gene prob 1/5 -> ~1 gene changed per child
+# Lab 2: mutation is essential for reliability (p_m = 0 stalled), and too much
+# disrupts good genomes; best was 0.01-0.03 per bit on 40 bits = ~0.4-1.2
+# changes per genome. One change per 5-gene genome is the same moderate level.
+
+crossover:
+  operator: uniform
+  p_xover: 0.5                 # fraction of pairs that undergo crossover
+  p_swap: 0.5                  # per-gene swap probability within a crossover
+# Lab 2: crossover's effect was modest once mutation was present but sped up
+# early progress, which matters most at small budgets. 0.5 was the highest
+# rate tested. Uniform treats all genes alike (no gene-order dependence).
+
+selection:
+  operator: tournament
+  k: 3
+# Lab 2: tournament size had the strongest effect on convergence speed, but
+# high pressure risks premature convergence on rugged landscapes (Lab 2's
+# problem was unimodal; this grid has gene interactions). k = 3 of N = 10 is
+# comparable pressure to Lab 2's mid-range settings; k = 5 of 10 would be far
+# stronger than k = 5 of 25-100.
+
+elitism: 1                     # LEAP generational_ea default (k_elites = 1)
+
+initialization: uniform_repair # uniform genome + shared repair (same as random search)
+invalid_children: repair       # shared SearchSpace.repair (same as random search)
+
+stopping:
+  # Stop as soon as the unique-evaluation budget is spent, even mid-generation.
+  # Revisits are free, so a converged population could stall; cap total calls
+  # (unique + revisits) and record any run that ends below budget.
+  max_calls_per_budget: 20     # max_calls = 20 * budget
+
+# Operator order per offspring (LEAP generational_ea pipeline):
+# tournament selection -> clone -> uniform crossover -> randint mutation
+# -> shared repair -> evaluate (through BudgetedEvaluator) -> pool of N,
+# then elitist survival of the best 1 parent.
+# mutate_randint redraws a gene uniformly over all its values, so a "mutated"
+# gene can keep its value (expected real changes ~0.8 per child).
+pipeline: [tournament, clone, uniform_crossover, mutate_randint, repair, evaluate, pool]

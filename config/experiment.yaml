@@ -40,5 +40,8 @@ fitness:
 
 budgets: [0.05, 0.10, 0.20]  # fraction of unique valid configs, rounded down (570 -> 28, 57, 114)
 
-# Still open (see CLAUDE.md):
-# seeds:
+# Experiment-run seeds: every (method, budget) pair is run once per seed,
+# seed s -> numpy.random.default_rng(s). Inclusive range: seeds 1..100.
+seeds:
+  first: 1
+  last: 100
