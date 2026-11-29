@@ -7,6 +7,7 @@ leap_ec==0.8.2
 tokenizers
 datasets
 pandas
+scipy
 matplotlib
 numpy
 pyyaml

@@ -161,6 +161,25 @@ retrieval. See README.md for the full design and file structure.
   .0005/.0018; median rank 10/14.5, 1/6, 1/1; mean test nDCG of chosen
   config .472/.472, .481/.474, .492/.481. GA revisits are high (16, 75, 342
   mean calls beyond budget). Significance tests not yet run.
+- Analysis (`src/ragtune/analysis/{gaps,stats,plots}.py`,
+  `scripts/04_analyze.py`; settings in experiment.yaml `analysis`:
+  10,000 bootstrap resamples, seed 0, alpha .05). Gap: Mann-Whitney U
+  two-sided and one-sided (H1: GA smaller), Holm across the 3 budgets,
+  Cliff's delta (+ = GA better). Hit rate: Fisher exact + Wilson CIs. Test
+  nDCG of chosen config: MWU two-sided. Convergence curves use the
+  budget-114 run records (needs `results/runs/`, gitignored; regenerate with
+  script 03) and the script verifies the smaller budgets are their prefixes.
+  Figures: convergence, gap_by_budget, hit_rate, test_ndcg (palette: GA
+  #2a78d6, random #eb6834, validated).
+- RESULTS (Holm-adjusted p): budget 28: gap p=.071 two-sided / .035
+  one-sided, delta .15; hits 27 vs 16, p=.085; test p=.96. Budget 57: gap
+  p=.00017 / .00008, delta .31; hits 61 vs 33, p=.0002; test p=.003, delta
+  .25. Budget 114: gap p=2.7e-6 / 1.4e-6, delta .29; hits 94 vs 64,
+  p=5e-7; test p=2.5e-7, delta .31.
+- `scripts/03_run_experiments.py` checks the working tree at START (manifest
+  field `working_tree_clean_at_start`); the summary CSV has no timing
+  column so it is byte-for-byte reproducible. Note `/results/runs/*` in
+  .gitignore also ignores `results/runs/manifest.json`.
 - Spot-check vs a direct pipeline run (`src/ragtune/verify.py`,
   `scripts/02b_verify_lookup_table.py`) was written but SKIPPED by the
   user's choice (never run).

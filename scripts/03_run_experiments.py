@@ -33,8 +33,8 @@ from ragtune.space import SearchSpace  # noqa: E402
 SUMMARY_FIELDS = [
     "method", "budget_fraction", "budget", "seed", "best_key", "best_tuning", "best_test",
     "gap", "rank", "hit_optimum", "evals_to_best", "n_unique", "n_calls", "n_revisits",
-    "stopped_by", "generations", "seconds",
-]
+    "stopped_by", "generations",
+]  # no timing column, so the committed CSV is byte-for-byte reproducible
 
 
 def sha256(path: Path) -> str:
@@ -51,6 +51,7 @@ def main() -> None:
     table_dir = ROOT / "results" / "lookup_table"
     cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
 
+    tree_clean_at_start = not git("status", "--porcelain")
     if git("status", "--porcelain", "--", "config/ga_params.yaml"):
         sys.exit("config/ga_params.yaml has uncommitted changes; GA settings must be committed first.")
 
@@ -84,7 +85,7 @@ def main() -> None:
     manifest = {
         "run_at": dt.datetime.now().isoformat(timespec="seconds"),
         "git_commit": git("rev-parse", "HEAD"),
-        "working_tree_clean": not git("status", "--porcelain"),
+        "working_tree_clean_at_start": tree_clean_at_start,
         "ga_params_last_commit": git("log", "-1", "--format=%H %cI", "--", "config/ga_params.yaml"),
         "ga_params_sha256": sha256(ga_path),
         "experiment_yaml_sha256": sha256(cfg_path),
