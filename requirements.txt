@@ -12,3 +12,4 @@ matplotlib
 numpy
 pyyaml
 pytest
+ipykernel   # notebooks/

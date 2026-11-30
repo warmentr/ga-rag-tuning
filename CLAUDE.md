@@ -176,6 +176,13 @@ retrieval. See README.md for the full design and file structure.
   p=.00017 / .00008, delta .31; hits 61 vs 33, p=.0002; test p=.003, delta
   .25. Budget 114: gap p=2.7e-6 / 1.4e-6, delta .29; hits 94 vs 64,
   p=5e-7; test p=2.5e-7, delta .31.
+- Report companion: `notebooks/report_analysis.ipynb` (reads saved results
+  only; needs `results/runs/`). Sections: data, space, landscape, compute,
+  methods, results, search-cost savings, chosen configs, GA behaviour, key
+  numbers, write-up checklist. Savings (evals the GA needs to match random
+  search's found-optimum rate at 28/57/114): 16 [9, 28], 32 [19, 43],
+  60 [45, 76], i.e. 43-47% fewer (the budget-28 CI includes 28). Random
+  never reaches the GA's 114-eval level (94%) within 114.
 - `scripts/03_run_experiments.py` checks the working tree at START (manifest
   field `working_tree_clean_at_start`); the summary CSV has no timing
   column so it is byte-for-byte reproducible. Note `/results/runs/*` in
