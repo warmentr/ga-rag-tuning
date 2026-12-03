@@ -152,14 +152,6 @@ ga-rag-tuning/
 - A reusable protocol: a pre-scored lookup table plus seeded runs
 - A useful result even if the GA loses, since a null result tells practitioners random search is enough here
 
-## 10. Open Decisions
-
-- Exact gene values and the resulting grid size
-- Embedding model, reranker model, vector store, and the list of retrieval types
-- The value of k for nDCG@k, which should stay fixed and independent of the top-k gene
-- Which score defines "best achievable" for the gap (tuning, test, or both reported)
-- Number of seeds per method and budget, set after timing a run
-- Whether index type stays fixed (presentation) or becomes a gene (proposal)
 
 ## 11. Setup
 
@@ -168,4 +160,7 @@ python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python scripts/01_prepare_data.py
+python scripts/02_build_lookup_table.py
+python scripts/03_run_experiments.py
+python scripts/04_analyze.py
 ```
